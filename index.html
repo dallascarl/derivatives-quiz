@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculus: Derivatives Challenge</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        .option-card {
+            transition: all 0.2s ease;
+        }
+        .option-card:active {
+            transform: scale(0.98);
+        }
+        #quiz-container {
+            max-width: 500px;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen flex items-center justify-center p-4 font-sans text-slate-900">
+
+    <div id="quiz-container" class="w-full bg-white rounded-3xl shadow-xl overflow-hidden border border-slate-100">
+        <!-- Progress Bar -->
+        <div class="h-2 bg-slate-100 w-full">
+            <div id="progress" class="h-full bg-indigo-500 transition-all duration-500" style="width: 0%"></div>
+        </div>
+
+        <div class="p-6 md:p-8">
+            <!-- Header -->
+            <div class="flex justify-between items-center mb-8">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-400" id="question-counter">Question 1 of 5</span>
+                <span class="text-xs font-bold px-2 py-1 bg-indigo-50 text-indigo-600 rounded-lg" id="score-display">Score: 0</span>
+            </div>
+
+            <!-- Question Section -->
+            <div id="question-view">
+                <h2 class="text-lg font-semibold text-slate-500 mb-2">Find the derivative:</h2>
+                <div id="math-display" class="text-2xl py-6 text-center bg-slate-50 rounded-2xl mb-8 min-h-[80px] flex items-center justify-center">
+                    <!-- Math rendering target -->
+                </div>
+
+                <!-- Options -->
+                <div id="options-grid" class="space-y-3">
+                    <!-- Buttons will be injected here -->
+                </div>
+            </div>
+
+            <!-- Results Section (Hidden by default) -->
+            <div id="results-view" class="hidden text-center py-8">
+                <div class="text-6xl mb-4">🎉</div>
+                <h2 class="text-3xl font-bold mb-2">Quiz Complete!</h2>
+                <p class="text-slate-500 mb-8">You mastered the derivatives challenge.</p>
+                <div class="bg-indigo-600 text-white rounded-2xl p-6 mb-8">
+                    <div class="text-sm opacity-80 uppercase font-bold tracking-widest">Final Score</div>
+                    <div class="text-5xl font-black mt-1" id="final-score">0%</div>
+                </div>
+                <button onclick="restartQuiz()" class="w-full py-4 bg-slate-900 text-white font-bold rounded-2xl hover:bg-slate-800 transition-colors">
+                    Try Again
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                formula: "f(x) = x^3 + 5x^2 - 7",
+                options: ["3x^2 + 10x", "3x^2 + 10x - 7", "x^2 + 5x", "3x^3 + 10x"],
+                answer: 0
+            },
+            {
+                formula: "f(x) = \\sin(x) + \\cos(x)",
+                options: ["\\cos(x) + \\sin(x)", "\\cos(x) - \\sin(x)", "-\\cos(x) + \\sin(x)", "\\sec^2(x)"],
+                answer: 1
+            },
+            {
+                formula: "f(x) = e^{2x}",
+                options: ["e^{2x}", "x e^{2x}", "2e^{2x}", "2e^x"],
+                answer: 2
+            },
+            {
+                formula: "f(x) = \\ln(x^2)",
+                options: ["\\frac{1}{x^2}", "\\frac{2}{x}", "\\frac{2x}{x^2 + 1}", "2\\ln(x)"],
+                answer: 1
+            },
+            {
+                formula: "f(x) = x \\cdot e^x",
+                options: ["e^x", "x e^x", "e^x(x + 1)", "e^x + x"],
+                answer: 2
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+
+        function initQuiz() {
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const q = questions[currentQuestion];
+            
+            // Update UI strings
+            document.getElementById('question-counter').innerText = `Question ${currentQuestion + 1} of ${questions.length}`;
+            document.getElementById('score-display').innerText = `Score: ${score}`;
+            document.getElementById('progress').style.width = `${(currentQuestion / questions.length) * 100}%`;
+
+            // Render Math
+            const display = document.getElementById('math-display');
+            katex.render(q.formula, display, { throwOnError: false });
+
+            // Render Options
+            const grid = document.getElementById('options-grid');
+            grid.innerHTML = '';
+            
+            q.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = "option-card w-full p-4 text-left border-2 border-slate-100 rounded-2xl hover:border-indigo-500 hover:bg-indigo-50 flex items-center justify-between group";
+                
+                const mathSpan = document.createElement('span');
+                mathSpan.className = "text-md font-medium text-slate-700";
+                katex.render(opt, mathSpan, { throwOnError: false });
+                
+                btn.appendChild(mathSpan);
+                btn.onclick = () => handleAnswer(index);
+                grid.appendChild(btn);
+            });
+        }
+
+        function handleAnswer(choice) {
+            const correct = questions[currentQuestion].answer;
+            const buttons = document.querySelectorAll('.option-card');
+            
+            // Disable buttons during feedback
+            buttons.forEach(b => b.disabled = true);
+
+            if (choice === correct) {
+                score++;
+                buttons[choice].classList.add('border-emerald-500', 'bg-emerald-50');
+            } else {
+                buttons[choice].classList.add('border-pink-500', 'bg-pink-50');
+                buttons[correct].classList.add('border-emerald-500', 'bg-emerald-50');
+            }
+
+            setTimeout(() => {
+                currentQuestion++;
+                if (currentQuestion < questions.length) {
+                    renderQuestion();
+                } else {
+                    showResults();
+                }
+            }, 1000);
+        }
+
+        function showResults() {
+            document.getElementById('question-view').classList.add('hidden');
+            document.getElementById('results-view').classList.remove('hidden');
+            document.getElementById('progress').style.width = "100%";
+            document.getElementById('final-score').innerText = Math.round((score / questions.length) * 100) + "%";
+        }
+
+        function restartQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            document.getElementById('question-view').classList.remove('hidden');
+            document.getElementById('results-view').classList.add('hidden');
+            initQuiz();
+        }
+
+        window.onload = initQuiz;
+    </script>
+</body>
+</html>
